@@ -147,7 +147,7 @@ function useLayout(...args: any[]) {
 
     const observer = new LayoutObserver(() => {
       update(ref.current)
-    })
+    }, {position: observable !== LayoutObservable.Size})
     observer.observe(ref.current)
 
     updatesRef.current = []

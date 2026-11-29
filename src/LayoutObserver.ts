@@ -8,6 +8,7 @@ export class LayoutObserver {
     options: LayoutObserverOptions = {},
   ) {
     this.timer = options.timer ?? new Timer()
+    this.position = options.position ?? true
 
     this.resizeObserver = new ResizeObserver(entries => {
       for (const entry of entries) {
@@ -18,7 +19,9 @@ export class LayoutObserver {
     })
 
     // Start RAF polling for position changes
-    this.startPolling()
+    if (this.position) {
+      this.startPolling()
+    }
   }
 
   public dispose() {
@@ -29,6 +32,7 @@ export class LayoutObserver {
   }
 
   private timer: Timer
+  private position: boolean
   private resizeObserver: ResizeObserver
   private observedElements = new Map<Element, LayoutRect>()
   private rafHandle: number | null = null
@@ -52,7 +56,7 @@ export class LayoutObserver {
     this.resizeObserver.observe(element, {box: 'border-box'})
 
     // Restart polling if stopped
-    if (this.rafHandle == null && this.observedElements.size > 0) {
+    if (this.position && this.rafHandle == null && this.observedElements.size > 0) {
       this.startPolling()
     }
   }
@@ -134,6 +138,12 @@ export interface LayoutObserverOptions {
    * If not provided, RAF will be used directly without timer control.
    */
   timer?: Timer
+
+  /**
+   * Whether to report position changes too. These can only be found by polling every frame, which forces a layout each
+   * time, so leave it off when only the size matters. Defaults to true.
+   */
+  position?: boolean
 }
 
 export type LayoutChangeCallback = (element: Element) => void
