@@ -17,14 +17,19 @@ export function useSize(...args: any[]) {
   const options = args.shift() ?? {}
 
   const [size, setSize] = useState<Size>({width: 0, height: 0})
-  const prevSizeRef = useContinuousRef(size)
+  const prevSizeRef = useRef<Size | null>(null)
 
   useLayout(ref, LayoutObservable.Size, options, element => {
     const size = getSize(element)
     if (prevSizeRef.current == null || !sizeEquals(prevSizeRef.current, size)) {
-      setSize(size)
-      callback?.(size)
       prevSizeRef.current = size
+
+      // With a callback, the size goes there only, so the component doesn't re-render on every change.
+      if (callback != null) {
+        callback(size)
+      } else {
+        setSize(size)
+      }
     }
   })
 
